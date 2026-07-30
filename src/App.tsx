@@ -11,6 +11,7 @@ import { Contact } from './components/Contact';
 import { Footer } from './components/Footer';
 import { ResumeModal } from './components/ResumeModal';
 import { AIAssistantWidget } from './components/AIAssistantWidget';
+import { StarryBackground } from './components/StarryBackground';
 
 export const App: React.FC = () => {
   const [darkMode, setDarkMode] = useState<boolean>(true);
@@ -25,7 +26,10 @@ export const App: React.FC = () => {
   }, [darkMode]);
 
   return (
-    <div className="min-h-screen bg-slate-50 dark:bg-darkbg text-slate-800 dark:text-slate-100 transition-colors duration-300 font-sans selection:bg-brand-500 selection:text-white">
+    <div className="relative min-h-screen bg-slate-50 dark:bg-darkbg text-slate-800 dark:text-slate-100 transition-colors duration-300 font-sans selection:bg-brand-500 selection:text-white overflow-x-hidden">
+      {/* Animated Starfield Background */}
+      <StarryBackground />
+
       {/* Navigation */}
       <Navbar
         onOpenResume={() => setResumeOpen(true)}
