@@ -63,12 +63,14 @@ export const AIAssistantWidget: React.FC = () => {
         "   • Autonomous Job & Internship Discovery Engine\n" +
         "   • Built with Python, FastAPI, OpenAI API, React, and TypeScript.\n" +
         "   • Scans, parses, and matches tech opportunities, hackathons, and SDE internships tailored to developer skill profiles.\n" +
-        "   • 🔗 Repo: https://github.com/challau/AI-Opportunity-Scout\n\n" +
+        "   • 🌐 Live Demo: https://ai-opportunity-scout-pi.vercel.app/\n" +
+        "   • 🐙 GitHub: https://github.com/challau/AI-Opportunity-Scout\n\n" +
         "2. ⚡ ContentFlow AI\n" +
         "   • AI Content Generation & Workflow Orchestrator\n" +
         "   • Built with React, Next.js, Node.js, Express, MongoDB, and OpenAI API.\n" +
         "   • Intelligent multi-channel content generation workspace supporting prompt expansion and LLM response streaming.\n" +
-        "   • 🔗 Repo: https://github.com/challau/ContentFlow-AI";
+        "   • 🌐 Live Demo: https://contentflowweb-production.up.railway.app/\n" +
+        "   • 🐙 GitHub: https://github.com/challau/ContentFlow-AI";
     }
 
     if (q.includes('skill') || q.includes('stack') || q.includes('language') || q.includes('cpp') || q.includes('python') || q.includes('react') || q.includes('fastapi') || q.includes('backend') || q.includes('frontend')) {

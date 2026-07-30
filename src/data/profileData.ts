@@ -57,6 +57,7 @@ export interface Project {
   techStack: string[];
   githubUrl: string;
   liveUrl?: string;
+  imageUrl?: string;
   featured: boolean;
   metrics?: string;
 }
@@ -338,7 +339,8 @@ export const profileData: {
       category: "AI Agents",
       techStack: ["Python", "FastAPI", "OpenAI API", "React", "TypeScript", "Tailwind CSS"],
       githubUrl: "https://github.com/challau/AI-Opportunity-Scout",
-      liveUrl: "https://github.com/challau/AI-Opportunity-Scout",
+      liveUrl: "https://ai-opportunity-scout-pi.vercel.app/",
+      imageUrl: "/ai-opportunity-scout.svg",
       featured: true,
       metrics: "AI Agent Search & Matching Engine"
     },
@@ -350,7 +352,8 @@ export const profileData: {
       category: "Full Stack",
       techStack: ["React", "Next.js", "Node.js", "Express", "MongoDB", "OpenAI API"],
       githubUrl: "https://github.com/challau/ContentFlow-AI",
-      liveUrl: "https://github.com/challau/ContentFlow-AI",
+      liveUrl: "https://contentflowweb-production.up.railway.app/",
+      imageUrl: "/contentflow-ai.svg",
       featured: true,
       metrics: "Full-Stack AI Workflow Pipeline"
     }
