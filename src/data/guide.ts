@@ -1,4 +1,4 @@
-import { credentials, licenses } from './credentials.ts'
+import { lookupCredentials } from './credentialSearch.ts'
 import { profileData, invitation, campusMantri, linkedin } from './profileData.ts'
 import { projects } from './projects.ts'
 
@@ -34,7 +34,7 @@ const topics = {
     label: 'Email Uday',
   },
   school: {
-    text: `Uday is pursuing a B.Tech in Computer Science and Engineering at ${personal.institution}, Bengaluru (${personal.expectedGraduation}, expected). He previously attended ${personal.preCollege} from ${personal.preCollegeDuration}.`,
+    text: `Uday is a third-year student pursuing a B.Tech in Computer Science and Engineering at ${personal.institution}, Bengaluru (${personal.expectedGraduation}, expected). He previously attended ${personal.preCollege} from ${personal.preCollegeDuration}.`,
     href: '#education',
     label: 'View education',
   },
@@ -52,7 +52,7 @@ const topics = {
     suggestions: ['ICPC', 'Certificates', 'Coding profiles'],
   },
   coding: {
-    text: 'Uday has solved 2,000+ coding problems. He practices data structures and algorithms in C++ and competes with Stack Masters.',
+    text: 'Uday has solved 2,000+ coding problems overall. He practices data structures and algorithms in C++ and competes with Stack Masters.',
     items: socials
       .filter((s) => s.category === 'competitive')
       .map((s) => ({ label: s.name, href: s.url, note: s.handle })),
@@ -62,6 +62,12 @@ const topics = {
     href: '#experience',
     label: 'View experience',
     suggestions: ['Oasis Infobyte', 'ICPC', 'Campus roles'],
+  },
+  ambassador: {
+    text: 'Uday became the ICPC campus ambassador at Dayananda Sagar University in July 2026. He helps students form teams, meet their faculty mentor and register for the Amritapuri regionals.',
+    href: '#experience',
+    label: 'View experience',
+    suggestions: ['ICPC team', 'ICPC certificate', 'Campus roles'],
   },
   campus: {
     text: 'As ICPC campus ambassador since July 2026, Uday helps students form teams and connect with their mentor. As GeeksforGeeks Campus Mantri since June 2026, he shares contests, workshops and career opportunities.',
@@ -97,6 +103,11 @@ const topics = {
   welcome: {
     text: 'Hello! I’m Orbit, Uday’s portfolio assistant. Try asking which team qualified for ICPC or which MongoDB badges he earned.',
   },
+  interests: {
+    text: 'Uday is especially interested in how AI agents use tools and how to design the APIs behind them. He also practices algorithms in C++ and helps students form ICPC teams.',
+    href: '#about',
+    label: 'About Uday',
+  },
 } satisfies Record<string, Answer>
 
 // Lightweight local intent classification. Compare the question to example phrases
@@ -113,7 +124,7 @@ const examples: Record<Topic, string[]> = {
     'available availability hiring hire internship opportunities collaboration connect recruiting internships opportunities',
   ],
   school: [
-    'education degree college school studies studying university graduation graduate course student year dsu btech cse branch academic sri chaitanya',
+    'education degree college school study studies studying university graduation graduate course student year dsu btech cse branch academic sri chaitanya',
   ],
   languages: ['spoken language speak speaks english telugu'],
   icpc: [
@@ -125,6 +136,7 @@ const examples: Record<Topic, string[]> = {
   ],
   roles: ['experience work positions employment career leadership roles history'],
   campus: ['campus roles ambassador mantri gfg volunteer volunteering community'],
+  ambassador: ['icpc campus ambassador registration'],
   internship: ['oasis infobyte intern internship previous job responsibilities'],
   skills: [
     'skills tech stack technologies tools programming languages frameworks frontend backend databases cloud artificial intelligence',
@@ -134,6 +146,7 @@ const examples: Record<Topic, string[]> = {
   projects: ['projects built build created developed portfolio applications apps samples'],
   hackathons: ['hackathon hackathons participated'],
   welcome: ['hi hey hello greetings'],
+  interests: ['interests hobbies passions'],
 }
 
 function normalize(s: string) {
@@ -142,6 +155,9 @@ function normalize(s: string) {
     .normalize('NFD')
     .replace(/[\u0300-\u036f]/g, '')
     .replace(/c\+\+/g, 'cpp')
+    .replace(/\bb[. ]+tech\b/g, 'btech')
+    .replace(/['’]s\b/g, '')
+    .replace(/\b2,000\b/g, '2000')
     .replace(/[^a-z0-9]+/g, ' ')
     .trim()
 }
@@ -168,98 +184,6 @@ function classify(input: string) {
     }
   }
   return best
-}
-
-const catalog = credentials.map((item) => ({
-  ...item,
-  words: tokens(item.issuer + ' ' + item.title + ' ' + (item.date || '')),
-}))
-const certWords = new Set(catalog.flatMap((c) => c.words).filter((w) => w.length > 2))
-const filterNoise = new Set([
-  'the',
-  'and',
-  'with',
-  'his',
-  'for',
-  'from',
-  'using',
-  'issued',
-  'course',
-  'online',
-  'certificate',
-  'skill',
-  'badge',
-  'round',
-  'basic',
-  'introduction',
-  'certifications',
-  'job',
-  'model',
-  'pattern',
-  'participation',
-])
-const certPrompts = ['MongoDB badges', 'Forage simulations', 'CodeChef certificates', 'ICPC certificate']
-
-function findCredentials(input: string, previous?: Answer): Answer | undefined {
-  const q = input
-    .replace(/\b(mongo db|mongo)\b/g, 'mongodb')
-    .replace(/\bj\s*p\s*morgan( chase)?\b/g, 'jpmorganchase')
-    .replace(/code chef/g, 'codechef')
-    .replace(/hackerrank|hacker rank/g, 'hackerrank')
-    .replace(/simulations/g, 'simulation')
-    .replace(/\bai\b/g, 'artificial intelligence')
-    .replace(/\b(jan|mar|may|jun|jul|oct|nov|dec)[a-z]*\b/g, '$1')
-  const explicit =
-    /course|certif|certs?\b|badge|credent|license|licence|simulation|forage|cretif|certi|accredit/.test(
-      q,
-    )
-  if (/iamneo|excellence/.test(q))
-    return {
-      text: 'Uday received a Certificate of Excellence from iamneo (an NIIT venture) in August 2026 for his performance in the training program at Dayananda Sagar University.',
-      href: linkedin,
-      label: 'Honors on LinkedIn',
-    }
-  if (/mantri|campus|ambassador/.test(q)) return /icpc/.test(q) ? topics.icpc : topics.campus
-  const words = tokens(q).filter((w) => certWords.has(w) && !filterNoise.has(w))
-  const follow =
-    previous?.subject === 'credentials' &&
-    !/projects|skills|experience|education|^icpc$/.test(q) &&
-    (words.length > 0 || /others|all of them|when|links?|issuer|issued|which ones/.test(q))
-  const distinct =
-    /jpmorgan|skyscanner|infosys|goldman|tata|unstop|binary battle|schema design|document model|relational model|hackerrank|time complexity|mongo(db)? overview|cloud certified|expired|genai powered/.test(
-      q,
-    )
-  if (!explicit && !distinct && !follow) return
-  if (!words.length && /\b(?:from|by|on|in) (?!linkedin|his|the|your|this|total|all|that)\w+/.test(q))
-    return {
-      text: 'I didn’t find a matching certificate in Uday’s LinkedIn list.',
-      suggestions: ['All certificates', ...certPrompts.slice(0, 2)],
-    }
-  if (follow && !words.length && /when|link|issued|issuer|date/.test(q) && previous?.items) {
-    return {
-      ...previous,
-      text: 'Here are the issuers, available dates and links for those credentials.',
-    }
-  }
-  // Prefer exact matches, but allow a company or subject to narrow the list.
-  const scored = catalog.map((c) => ({ c, score: words.filter((w) => c.words.includes(w)).length }))
-  const highest = Math.max(...scored.map((x) => x.score))
-  const matches = scored.filter((x) => x.score === highest).map((x) => x.c)
-  return {
-    subject: 'credentials',
-    text:
-      highest === 0
-        ? `Uday lists ${credentials.length} credentials on LinkedIn, including an expired AWS entry. Select a title to view the credential or its LinkedIn listing.`
-        : matches.length === 1
-          ? 'Here’s the matching credential.'
-          : `I found ${matches.length} matching credentials.`,
-    items: matches.map((item) => ({
-      label: item.title,
-      href: item.url || licenses,
-      note: [item.issuer, item.date, !item.url ? 'LinkedIn' : ''].filter(Boolean).join(' · '),
-    })),
-    suggestions: highest === 0 ? certPrompts : ['All certificates', 'ICPC', 'Skills'],
-  }
 }
 
 const aliases: Record<string, RegExp> = {
@@ -296,30 +220,65 @@ export function answer(input: string, previous?: Answer): Answer {
       href: other.githubUrl || other.liveUrl,
       label: 'Explore ' + other.title,
     }
-  const certs = findCredentials(q, previous)
-  if (certs) return certs
-  if (/problems? solved|solved|how many problems|coding profiles/.test(q)) return topics.coding
-  if (/gfg|geeksfor[ ]?geeks/.test(q) && /role|work|did|experience|event/.test(q)) return topics.campus
-  const social = socials.find((s) => compact.includes(s.name.toLowerCase()))
-  if (social)
+  // Specific requests take priority over broad questions such as “tell me about Uday”.
+  if (/iamneo|excellence/.test(q))
     return {
-      text: `Uday’s ${social.name} handle is ${social.handle}.`,
+      text: 'Uday received a Certificate of Excellence from iamneo (an NIIT venture) in August 2026 for his performance in the training program at Dayananda Sagar University.',
+      href: linkedin,
+      label: 'Honors on LinkedIn',
+    }
+  if (/icpc/.test(q) && /ambassador|campus role/.test(q)) return topics.ambassador
+  if (/mantri|campus roles?|campus ambassador/.test(q)) return topics.campus
+  const certs = lookupCredentials(q, previous)
+  if (certs) return certs
+  if (/icpc|regional|amritapuri|stack masters|team name|which team/.test(q)) {
+    if (/mentor|teammates?|team members?|rank|placed|won|winner|winning/.test(q))
+      return {
+        ...topics.icpc,
+        text: 'The portfolio confirms that Stack Masters qualified for the ICPC Asia West Amritapuri Regional. It doesn’t list a final rank, a win, or the names of Uday’s teammates or mentor.',
+      }
+    return topics.icpc
+  }
+  if (/gfg|geeksfor\s*geeks/.test(q) && /role|work|did|experience|event/.test(q)) return topics.campus
+  const social = socials.find((s) => compact.includes(s.name.toLowerCase()))
+  if (social) {
+    const score =
+      social.category === 'competitive' && /solv|problems?|questions?|rating|rank|score|contest/.test(q)
+    return {
+      text: score
+        ? `Uday reports 2,000+ problems solved overall. His portfolio doesn’t list a separate count or ranking for ${social.name}. Check his profile for current stats.`
+        : `Uday’s ${social.name} handle is ${social.handle}.`,
       href: social.url,
       label: 'Open ' + social.name,
     }
-  if (
-    /hire|available|looking for|open to|open for|contact|reach|mail|phone|call|in touch|collaborat/.test(
-      q,
-    )
-  )
-    return topics.contact
-  if (/icpc|regional|amritapuri|stack masters|team name/.test(q)) return topics.icpc
+  }
+  if (/problems? solved|solved|how many problems|coding profiles/.test(q)) return topics.coding
   if (/speak|spoken|telugu/.test(q)) return topics.languages
   if (/project|what (has he|have you) built/.test(q)) return topics.projects
-  if (/skill|stack|programming languages|techno/.test(q)) return topics.skills
+  if (/skill|stack|programming languages|techno/.test(q) && !/intern|experience/.test(q))
+    return topics.skills
   if (/who are you|your name|who is orbit/.test(q)) return topics.welcome
   if (/coding|contests|competitive/.test(q)) return topics.coding
   if (/oasis|infobyte/.test(q)) return topics.internship
+  if (
+    /hire|hiring|available|availability|looking for|open to|open for|contact|reach|mail|phone|call|in touch|collaborat/.test(
+      q,
+    ) ||
+    (/internship|job|opportunit/.test(q) &&
+      /want|seek|looking|interest|apply|applying|prefer|need|offer/.test(q))
+  )
+    return topics.contact
+  if (/\bintern(ship|ed|ing)?s?\b/.test(q)) return topics.internship
+  if (/hobbies|passion|interest/.test(q)) return topics.interests
+  if (/experience|work history|worked|career|employment|leadership|roles?\b/.test(q)) return topics.roles
+  if (
+    /\b(study|studies|studying|education|degree|college|attend|university|school|enrolled|graduat\w*|btech|cse|major|branch|student)\b/.test(
+      q,
+    )
+  )
+    return topics.school
+  if (/hackathon/.test(q)) return topics.hackathons
+  if (/achievements?|awards?|honou?rs?/.test(q)) return topics.awards
   if (
     /where.*based|where.*from|where.*live|what does he do|who is (challa|uday)|^(?:tell me )?(?:all |everything )?about (?:him|yourself|uday|challa)|^uday$/.test(
       q,

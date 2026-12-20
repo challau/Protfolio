@@ -97,7 +97,12 @@ export function Assistant() {
               </div>
             ))}
           </div>
-          <div className="suggestions">
+          <div
+            className="suggestions"
+            key={history.length}
+            role="group"
+            aria-label="Suggested questions"
+          >
             {(latest?.suggestions || questions).map((label) => (
               <button key={label} onClick={() => send(label)}>
                 {label}

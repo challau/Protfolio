@@ -1,13 +1,19 @@
 import { useState } from 'react'
 import { ArrowRight, ArrowUpRight, Award, BadgeCheck, Search, Trophy } from 'lucide-react'
 import { invitation, profileData } from '../data/profileData'
-import { credentials, licenses } from '../data/credentials'
+import {
+  credentialNote,
+  credentials,
+  licenses,
+  mayRequireAccess,
+  requestCopy,
+} from '../data/credentials'
 import { Heading, Dialog } from './Shared'
 
 export function Certificates({ onClose }: { onClose: () => void }) {
   const [query, setQuery] = useState('')
   const results = credentials.filter((item) =>
-    [item.title, item.issuer, item.date].join(' ').toLowerCase().includes(query.trim().toLowerCase()),
+    [item.title, credentialNote(item)].join(' ').toLowerCase().includes(query.trim().toLowerCase()),
   )
   return (
     <Dialog className="certificates" onClose={onClose}>
@@ -27,17 +33,21 @@ export function Certificates({ onClose }: { onClose: () => void }) {
           <a key={item.title} href={item.url || licenses} target="_blank" rel="noreferrer">
             <div>
               <strong>{item.title}</strong>
-              <small>
-                {item.issuer}
-                {item.date && ' · ' + item.date}
-                {!item.url && ' · LinkedIn'}
-              </small>
+              <small>{credentialNote(item)}</small>
             </div>
             <ArrowUpRight size={19} />
           </a>
         ))}
         {!results.length && <p role="status">No matching certificates. Try another title or issuer.</p>}
       </div>
+      {results.some(mayRequireAccess) && (
+        <p className="certificate-help">
+          Can’t open a record?{' '}
+          <a href={requestCopy(results.length === 1 ? results[0].title : undefined)}>
+            Request a copy from Uday
+          </a>
+        </p>
+      )}
     </Dialog>
   )
 }

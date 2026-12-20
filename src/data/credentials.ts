@@ -1,4 +1,4 @@
-import { linkedin } from './profileData.ts'
+import { linkedin, profileData } from './profileData.ts'
 
 export const licenses = linkedin + 'details/certifications/'
 
@@ -6,6 +6,7 @@ interface Credential {
   title: string
   issuer: string
   date?: string
+  expired?: string
   url?: string
 }
 
@@ -30,7 +31,8 @@ export const credentials: Credential[] = [
   {
     title: 'AWS Certifications',
     issuer: 'AWS Cloud Certified',
-    date: 'Oct 2026 · Expired Nov 2026',
+    date: 'Oct 2026',
+    expired: 'Nov 2026',
     url: 'https://www.credly.com/go/ffwLz8R5',
   },
   {
@@ -73,7 +75,7 @@ export const credentials: Credential[] = [
     title: 'CSS (Basic)',
     issuer: 'HackerRank',
     date: 'May 2026',
-    url: 'https://www.hackerrank.com/certificates/iframe/0d8b4eeb0e56',
+    url: 'https://www.hackerrank.com/certificates/0d8b4eeb0e56',
   },
   {
     title: 'Time Complexity',
@@ -114,3 +116,25 @@ export const credentials: Credential[] = [
     url: 'https://www.codechef.com/users/uday_666z',
   },
 ]
+
+export function credentialNote(item: Credential) {
+  const source = !item.url
+    ? 'LinkedIn listing · Sign-in may be required'
+    : item.issuer === 'HackerRank'
+      ? 'ID ' + item.url.split('/').pop() + ' · Access may vary'
+      : item.url.includes('/users/')
+        ? 'Profile'
+        : ''
+  return [item.issuer, item.date, item.expired && 'Expired ' + item.expired, source]
+    .filter(Boolean)
+    .join(' · ')
+}
+
+export function mayRequireAccess(item: Credential) {
+  return !item.url || item.issuer === 'HackerRank'
+}
+
+export function requestCopy(title = 'Portfolio credentials') {
+  const subject = encodeURIComponent('Certificate request · ' + title)
+  return 'mailto:' + profileData.personal.email + '?subject=' + subject
+}

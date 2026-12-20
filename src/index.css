@@ -966,6 +966,16 @@ input {
 .records p {
   padding: 20px 0;
 }
+.certificate-help {
+  padding-top: 12px;
+  font-size: 14px;
+  color: var(--secondary);
+}
+.certificate-help a {
+  color: var(--accent);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
 
 /* Orbit */
 .chat {
@@ -1729,18 +1739,48 @@ details[open] p {
   }
 }
 
-@media (max-height: 520px) {
+@media (max-height: 650px), (max-width: 375px) {
   .chat .dialog-body {
-    height: 90dvh;
+    height: min(620px, 90dvh);
+    padding: 12px;
+  }
+  .chat .close {
+    top: 12px;
+    right: 12px;
   }
   .chat-title {
-    margin-bottom: 4px;
+    margin-bottom: 8px;
+    gap: 6px;
+  }
+  .chat-title img {
+    width: 42px;
+    height: 42px;
+  }
+  .chat-title small {
+    display: none;
+  }
+  .chat-title h2 {
+    min-height: auto;
+  }
+  .messages p,
+  .messages .response {
+    padding: 9px 12px;
+    max-width: 97%;
   }
   .suggestions {
-    margin: 4px 0;
+    margin: 8px 0;
     flex-wrap: nowrap;
     flex-shrink: 0;
-    overflow: auto;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scrollbar-width: thin;
+  }
+  .suggestions button {
+    flex: none;
+    white-space: nowrap;
+  }
+  .suggestions button:focus-visible {
+    outline-offset: -3px;
   }
   .messages {
     min-height: 60px;
