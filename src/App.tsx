@@ -1,4 +1,5 @@
-import { Achievements } from './components/Achievements'
+import { useEffect, useState } from 'react'
+import { Achievements, Certificates } from './components/Achievements'
 import { Navbar } from './components/Navbar'
 import { Hero } from './components/Hero'
 import { Projects } from './components/Projects'
@@ -6,6 +7,23 @@ import { Profile, Contact } from './components/Profile'
 import { Assistant } from './components/Assistant'
 
 export default function App() {
+  const [certificates, setCertificates] = useState(false)
+  const browse = () => setCertificates(true)
+
+  useEffect(() => {
+    if (!('IntersectionObserver' in window) || matchMedia('(prefers-reduced-motion: reduce)').matches)
+      return
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(({ target, isIntersecting }) => {
+        if (!isIntersecting) return
+        target.classList.add('reveal')
+        observer.unobserve(target)
+      })
+    })
+    document.querySelectorAll('.section, footer').forEach((section) => observer.observe(section))
+    return () => observer.disconnect()
+  }, [])
+
   return (
     <>
       <a className="skip" href="#projects">
@@ -13,13 +31,14 @@ export default function App() {
       </a>
       <Navbar />
       <main>
-        <Hero />
+        <Hero onBrowse={browse} />
         <Projects />
-        <Achievements />
+        <Achievements onBrowse={browse} />
         <Profile />
       </main>
       <Contact />
       <Assistant />
+      {certificates && <Certificates onClose={() => setCertificates(false)} />}
     </>
   )
 }

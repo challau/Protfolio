@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { ArrowUp, ArrowUpRight, RotateCcw, Sparkles } from 'lucide-react'
 import { credentials } from '../data/credentials'
+import { Orbit } from './Orbit'
 import { Dialog } from './Shared'
 import { answer, type Answer } from '../data/guide'
 
@@ -9,21 +10,10 @@ const welcome = `Hi, I’m Orbit! Ask me about Uday’s work, his ICPC team, or 
 
 export function Assistant() {
   const [open, setOpen] = useState(false)
-  const [hint, setHint] = useState(true)
   const [input, setInput] = useState('')
   const [history, setHistory] = useState<{ question: string; reply: Answer }[]>([])
   const log = useRef<HTMLDivElement>(null)
   const latest = history[history.length - 1]?.reply
-
-  useEffect(() => {
-    const dismiss = () => setHint(false)
-    const timer = window.setTimeout(dismiss, 8000)
-    window.addEventListener('scroll', dismiss, { once: true })
-    return () => {
-      clearTimeout(timer)
-      window.removeEventListener('scroll', dismiss)
-    }
-  }, [])
 
   useEffect(() => {
     if (!open || !log.current) return
@@ -45,19 +35,16 @@ export function Assistant() {
   return (
     <>
       <button
-        className={'launcher' + (hint ? ' hint' : '')}
+        className="launcher"
         aria-label="Ask Orbit about Uday"
         aria-haspopup="dialog"
-        onClick={() => {
-          setHint(false)
-          setOpen(true)
-        }}
+        onClick={() => setOpen(true)}
       >
         <span>
           <Sparkles size={14} />
           Ask Orbit
         </span>
-        <img src="/orbit.webp" alt="" />
+        <Orbit />
       </button>
       {open && (
         <Dialog className="chat" onClose={() => setOpen(false)}>

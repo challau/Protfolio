@@ -1,0 +1,233 @@
+/* Keep the hit area anchored while the illustration moves. */
+.launcher {
+  position: fixed;
+  width: clamp(86px, 6vw + 52px, 168px);
+  aspect-ratio: 10 / 13;
+  bottom: max(clamp(12px, 2.2vh, 26px), env(safe-area-inset-bottom));
+  right: max(clamp(8px, 1vw, 26px), env(safe-area-inset-right));
+  border-radius: 48%;
+  z-index: 3;
+  isolation: isolate;
+}
+.launcher .orbit {
+  width: 100%;
+  overflow: visible;
+  pointer-events: none;
+  filter: drop-shadow(0 4px 6px #07348152);
+  transition: transform 0.42s var(--ease);
+  transform-origin: 50% 86%;
+}
+.launcher::before,
+.launcher::after {
+  position: absolute;
+  content: '';
+  z-index: -1;
+  border-radius: 50%;
+  pointer-events: none;
+}
+.launcher::before {
+  inset: 8% -10% -8%;
+  background: radial-gradient(ellipse, #147fff44, transparent 70%);
+}
+.launcher::after {
+  bottom: 0;
+  left: 16%;
+  width: 68%;
+  height: 8%;
+  border: 1px solid #79d9ff;
+  background: radial-gradient(ellipse, #66e0ff, #006dff99 56%, #061936);
+  box-shadow:
+    0 0 12px #0088ffad,
+    0 0 25px #1878ff66;
+}
+.launcher span {
+  position: absolute;
+  bottom: 114%;
+  right: 0;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-weight: 660;
+  letter-spacing: -0.02em;
+  font-size: 13px;
+  background: var(--surface);
+  border: 1px solid var(--outline);
+  border-radius: 18px 18px 4px 18px;
+  box-shadow: 0 4px 16px #03163826;
+  padding: 8px 12px;
+  white-space: nowrap;
+  pointer-events: none;
+  transition:
+    opacity 0.25s,
+    transform 0.35s var(--ease);
+  opacity: 0;
+  transform: translateY(6px);
+}
+.launcher span svg {
+  color: var(--accent);
+}
+.launcher:focus-visible span {
+  opacity: 1;
+  transform: none;
+}
+@media (hover: hover) {
+  .launcher:hover span {
+    opacity: 1;
+    transform: none;
+  }
+}
+.orbit-head {
+  transform-origin: 97px 134px;
+  transform: rotate(-4deg);
+}
+.orbit-eyes {
+  transform-origin: 80px 82px;
+}
+.orbit-wave {
+  transform-origin: 164px 177px;
+  translate: -6px 4px;
+}
+.orbit-arm {
+  transform-origin: 59px 158px;
+}
+.orbit-boots {
+  transform-origin: 98px 201px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .orbit-frame {
+    animation: orbit-float 3.6s ease-in-out infinite;
+  }
+  .launcher::after {
+    animation: orbit-pad 3.6s ease-in-out infinite;
+  }
+  .orbit-core {
+    animation: orbit-pulse 1.8s ease-in-out infinite;
+  }
+  .orbit-head {
+    animation: orbit-look 7.2s ease-in-out infinite;
+  }
+  .orbit-eyes {
+    animation: orbit-blink 5.6s ease-in-out infinite;
+    transition: translate 0.28s var(--ease);
+  }
+  .orbit-wave {
+    animation: orbit-wave 8s ease-in-out infinite;
+  }
+  .orbit-arm {
+    animation: orbit-sway 3.6s -0.6s ease-in-out infinite;
+  }
+  .orbit-boots {
+    animation: orbit-sway 3.6s -0.3s ease-in-out infinite reverse;
+  }
+  .chat-title img {
+    animation: orbit-float 3.6s ease-in-out infinite;
+  }
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .launcher:is(:focus-visible, :hover) .orbit-wave {
+    animation: orbit-hello 0.62s ease-in-out infinite alternate;
+  }
+  .launcher:is(:focus-visible, :hover) .orbit-eyes {
+    translate: 3px 1px;
+  }
+  .launcher:is(:focus-visible, :hover) .orbit {
+    transform: translateY(-4%) scale(1.06);
+  }
+}
+@keyframes orbit-float {
+  0%,
+  100% {
+    transform: translateY(-1%);
+  }
+  50% {
+    transform: translateY(-8%);
+  }
+}
+@keyframes orbit-pad {
+  50% {
+    transform: scale(0.72);
+    opacity: 0.54;
+  }
+}
+@keyframes orbit-pulse {
+  50% {
+    opacity: 0.28;
+  }
+}
+@keyframes orbit-look {
+  0%,
+  100% {
+    transform: rotate(-4deg);
+  }
+  18%,
+  25% {
+    transform: rotate(-9deg);
+  }
+  45%,
+  53% {
+    transform: rotate(2deg);
+  }
+  75% {
+    transform: rotate(-6deg);
+  }
+}
+@keyframes orbit-blink {
+  0%,
+  20%,
+  24%,
+  77%,
+  81%,
+  100% {
+    transform: scaleY(1);
+  }
+  22%,
+  79% {
+    transform: scaleY(0.08);
+  }
+}
+@keyframes orbit-wave {
+  0%,
+  24%,
+  100% {
+    transform: rotate(3deg);
+  }
+  5%,
+  15% {
+    transform: rotate(-6deg);
+  }
+  10%,
+  20% {
+    transform: rotate(19deg);
+  }
+  43%,
+  78% {
+    transform: rotate(14deg);
+  }
+}
+@keyframes orbit-hello {
+  from {
+    transform: rotate(-6deg);
+  }
+  to {
+    transform: rotate(19deg);
+  }
+}
+@keyframes orbit-sway {
+  0%,
+  100% {
+    transform: rotate(-5deg);
+  }
+  50% {
+    transform: rotate(7deg);
+  }
+}
+@media (max-width: 700px) {
+  .launcher {
+    width: clamp(72px, 22vw, 98px);
+  }
+}
+@media (max-height: 540px) {
+  .launcher {
+    width: 72px;
+  }
+}

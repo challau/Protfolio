@@ -7,12 +7,20 @@ import {
   GraduationCap,
   Copy,
   Check,
+  Code2,
+  Layers,
+  Server,
+  BrainCircuit,
+  Database,
+  Binary,
 } from 'lucide-react'
 import { useState } from 'react'
 import { profileData } from '../data/profileData'
 import { Heading } from './Shared'
 
 const { personal, experiences, skills, socials } = profileData
+
+const skillIcons = [Code2, Layers, Server, BrainCircuit, Database, Binary]
 
 export function Profile() {
   return (
@@ -46,12 +54,17 @@ export function Profile() {
       <section id="skills" className="section container split">
         <Heading>Skills</Heading>
         <div className="skill-list">
-          {skills.map((category) => (
-            <div key={category.title}>
-              <h3>{category.title}</h3>
-              <p>{category.skills}</p>
-            </div>
-          ))}
+          {skills.map((category, index) => {
+            const Icon = skillIcons[index] || Code2
+            return (
+              <div key={category.title}>
+                <h3>
+                  <Icon aria-hidden="true" size={21} /> {category.title}
+                </h3>
+                <p>{category.skills}</p>
+              </div>
+            )
+          })}
         </div>
       </section>
 

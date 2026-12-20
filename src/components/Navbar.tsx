@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { ArrowUpRight, Terminal, Menu, Moon, Sun, X } from 'lucide-react'
+import { ArrowUpRight, Menu, Moon, Sun, X } from 'lucide-react'
 
 const sections = ['Home', 'Projects', 'Achievements', 'Experience', 'Skills', 'About']
 
@@ -64,12 +64,11 @@ export function Navbar() {
           onClick={() => setOpen(false)}
           aria-label="Challa Uday Kumar, home"
         >
-          <span className="logo">
-            <Terminal aria-hidden="true" strokeWidth={3} />
-          </span>
-          <span>
-            Uday Kumar<span className="orange">.</span>
-          </span>
+          <svg className="logo" aria-hidden="true" viewBox="0 0 40 32">
+            <path d="M9 2H17L10 21Q9 24 13 24H17L25 2H33L22 31H11Q-1 31 2 21Z" />
+            <path d="M29 24L38 15L35 24L39 31H32Z" />
+          </svg>
+          <span>Uday Kumar</span>
         </a>
         <div className="tools">
           <button
@@ -94,7 +93,7 @@ export function Navbar() {
           </button>
         </div>
         <nav id="navigation" className={open ? 'open' : ''}>
-          {sections.map((name) => (
+          {sections.slice(1).map((name) => (
             <a
               key={name}
               href={'#' + name.toLowerCase()}

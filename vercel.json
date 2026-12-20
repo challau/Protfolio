@@ -1,10 +1,6 @@
 {
   "rewrites": [
     {
-      "source": "/resume.html",
-      "destination": "/resume.html"
-    },
-    {
       "source": "/(.*)",
       "destination": "/index.html"
     }

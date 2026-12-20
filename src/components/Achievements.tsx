@@ -4,7 +4,7 @@ import { invitation, profileData } from '../data/profileData'
 import { credentials, licenses } from '../data/credentials'
 import { Heading, Dialog } from './Shared'
 
-function Certificates({ onClose }: { onClose: () => void }) {
+export function Certificates({ onClose }: { onClose: () => void }) {
   const [query, setQuery] = useState('')
   const results = credentials.filter((item) =>
     [item.title, item.issuer, item.date].join(' ').toLowerCase().includes(query.trim().toLowerCase()),
@@ -42,15 +42,14 @@ function Certificates({ onClose }: { onClose: () => void }) {
   )
 }
 
-export function Achievements() {
-  const [open, setOpen] = useState(false)
+export function Achievements({ onBrowse }: { onBrowse: () => void }) {
   return (
     <section id="achievements" className="section container">
       <div className="section-title">
         <Heading>Achievements</Heading>
       </div>
       <div className="honors">
-        <div id="coding-profiles">
+        <div>
           <Trophy />
           <h3>ICPC Asia West ’26 Regionalist</h3>
           <p>
@@ -68,12 +67,12 @@ export function Achievements() {
             iamneo recognized my performance in the August 2026 training program at Dayananda Sagar
             University.
           </p>
-          <button className="more" aria-haspopup="dialog" onClick={() => setOpen(true)}>
+          <button className="more" aria-haspopup="dialog" onClick={onBrowse}>
             <BadgeCheck /> Browse {credentials.length} certificates <ArrowRight />
           </button>
         </div>
       </div>
-      <div className="coding">
+      <div id="coding-profiles" className="coding">
         <strong>2,000+ coding problems solved</strong>
         <div className="links">
           {profileData.socials
@@ -85,7 +84,6 @@ export function Achievements() {
             ))}
         </div>
       </div>
-      {open && <Certificates onClose={() => setOpen(false)} />}
     </section>
   )
 }

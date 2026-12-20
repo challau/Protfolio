@@ -24,7 +24,7 @@ function Gallery({ project, onClose }: { project: Project; onClose: () => void }
         rel="noreferrer"
         aria-label={`Open full size image · ${screen.alt}`}
       >
-        <img src={`/work/${screen.image}.webp`} alt={screen.alt} />
+        <img key={screen.image} src={`/work/${screen.image}.webp`} alt={screen.alt} />
         <span className="circle">
           <Expand size={18} />
         </span>
@@ -77,7 +77,14 @@ export function Projects() {
               aria-haspopup="dialog"
               aria-label={`Preview ${project.name} screenshots`}
             >
-              <img src={`/work/${project.id}.webp`} alt={project.screens[0].alt} />
+              <span className="window">
+                <span aria-hidden="true">
+                  <i />
+                  <i />
+                  <i />
+                </span>
+                <img src={`/work/${project.id}.webp`} alt={project.screens[0].alt} />
+              </span>
             </button>
             <div className="card-title">
               <h3>

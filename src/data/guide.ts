@@ -18,7 +18,7 @@ export interface Answer {
 
 const { personal, socials, experiences, skills } = profileData
 const intro =
-  'Challa Uday Kumar is a full-stack and AI developer in Bengaluru, India. He’s a third-year CSE student at Dayananda Sagar University, an ICPC Asia West ’26 regionalist and a GeeksforGeeks Campus Mantri.'
+  'Challa Uday Kumar is an AI and full-stack developer in Bengaluru, India. He’s a third-year CSE student at Dayananda Sagar University, an ICPC Asia West ’26 regionalist and a GeeksforGeeks Campus Mantri.'
 const experience = experiences
   .map((job) => job.role + ' at ' + job.company + ' (' + job.duration + ')')
   .join('\n\n')
@@ -32,11 +32,6 @@ const topics = {
     text: `Uday is open to software and AI engineering internships and collaborations. Email ${personal.email} or call ${personal.phone}.`,
     href: 'mailto:' + personal.email,
     label: 'Email Uday',
-  },
-  resume: {
-    text: 'Open Uday’s résumé and choose Print / Save PDF to download a copy.',
-    href: '/resume.html',
-    label: 'Open résumé',
   },
   school: {
     text: `Uday is pursuing a B.Tech in Computer Science and Engineering at ${personal.institution}, Bengaluru (${personal.expectedGraduation}, expected). He previously attended ${personal.preCollege} from ${personal.preCollegeDuration}.`,
@@ -117,7 +112,6 @@ const examples: Record<Topic, string[]> = {
     'email address gmail',
     'available availability hiring hire internship opportunities collaboration connect recruiting internships opportunities',
   ],
-  resume: ['resume cv curriculum vitae download pdf'],
   school: [
     'education degree college school studies studying university graduation graduate course student year dsu btech cse branch academic sri chaitanya',
   ],
@@ -313,7 +307,6 @@ export function answer(input: string, previous?: Answer): Answer {
       href: social.url,
       label: 'Open ' + social.name,
     }
-  if (/resume|\bcv\b/.test(q)) return topics.resume
   if (
     /hire|available|looking for|open to|open for|contact|reach|mail|phone|call|in touch|collaborat/.test(
       q,
