@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://challaudaykumar.dev/sitemap.xml
+Sitemap: https://protfolio-blue-two.vercel.app/sitemap.xml
